@@ -79,6 +79,14 @@ See the file src/rapidxml/license.txt for details.
 
 [RapidXml]: https://rapidxml.sourceforge.net/
 
+## External data
+
+The files `data/en/movements_*.bin` were derived from the [CMU ARCTIC][]
+databases, Copyright (c) 2003 Carnegie Mellon University.
+See the file data/en/movements_license.txt for details.
+
+[CMU ARCTIC]: http://www.festvox.org/cmu_arctic/
+
 ## Usage of `gnuspeech_sa`
 
 `gnuspeech_sa` converts the input text to speech.
@@ -182,6 +190,20 @@ The following parameters are not being used at the moment:
 - tonic_range
 - tonic_movement
 
+### `movements_male.bin`
+
+### `movements_female.bin`
+
+Contain the movements of the vocal tract of two real speakers, used by the
+voices `recorded_male` and `recorded_female` instead of the rules in
+`monet.xml`. They were found by adjusting the parameters of the tube until it
+said the same as the recordings, sentence by sentence. There is no recorded
+sound in these files. The format is described in
+`src/trm_control_model/RecordedMovements.cpp`.
+
+With these voices the rhythm and the intonation also come from the speakers, so
+`pitch_offset`, the intonation parameters and `intonation.txt` have no effect.
+
 ### `voice_baby.txt`
 
 ### `voice_female.txt`
@@ -190,6 +212,10 @@ The following parameters are not being used at the moment:
 
 ### `voice_male.txt`
 
+### `voice_recorded_female.txt`
+
+### `voice_recorded_male.txt`
+
 ### `voice_small_child.txt`
 
 Contain the voice parameters.
@@ -197,6 +223,10 @@ Contain the voice parameters.
 Interesting parameters are:
 
         vocal_tract_length
+        movements_file
+            If present, the voice speaks with the movements in this
+            file instead of the rules. They only fit the vocal tract
+            length and the glottal pulse they were made for.
 
         glottal_pulse_tp
             Rise time, in % of the period.
