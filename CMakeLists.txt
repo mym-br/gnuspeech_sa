@@ -99,6 +99,7 @@ set(LIBRARY_FILES
     src/trm_control_model/Parameter.h
     src/trm_control_model/Posture.h
     src/trm_control_model/PostureList.cpp src/trm_control_model/PostureList.h
+    src/trm_control_model/RecordedMovements.cpp src/trm_control_model/RecordedMovements.h
     src/trm_control_model/Rule.cpp src/trm_control_model/Rule.h
     src/trm_control_model/Symbol.h
     src/trm_control_model/Transition.cpp src/trm_control_model/Transition.h

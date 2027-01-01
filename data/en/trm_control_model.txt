@@ -9,6 +9,8 @@ voice_name = male
 #voice_name = large_child
 #voice_name = small_child
 #voice_name = baby
+#voice_name = recorded_male
+#voice_name = recorded_female
 
 #
 tempo = 1.0

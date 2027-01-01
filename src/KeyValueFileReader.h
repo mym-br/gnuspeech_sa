@@ -32,6 +32,8 @@ class KeyValueFileReader {
 public:
 	KeyValueFileReader(const std::string& filePath);
 
+	bool contains(const std::string& key) const { return valueMap_.find(key) != valueMap_.end(); }
+
 	template<typename T> T value(const std::string& key) const;
 	template<typename T> T value(const std::string& key, T minValue, T maxValue) const;
 private:

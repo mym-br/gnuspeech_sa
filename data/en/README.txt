@@ -1,4 +1,5 @@
-The files in this directory are distributed under these terms:
+The files in this directory, except movements_*.bin (see movements_license.txt),
+are distributed under these terms:
 
 ***************************************************************************
 *  Copyright 1991, 1992, 1993, 1994, 1995, 1996, 2001, 2002               *

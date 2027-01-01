@@ -24,6 +24,7 @@
 #include <sstream>
 
 #include "Exception.h"
+#include "KeyValueFileReader.h"
 #include "Tube.h"
 
 #define TRM_CONTROL_MODEL_CONFIG_FILE_NAME "/trm_control_model.txt"
@@ -64,6 +65,14 @@ Controller::loadConfiguration(const char* configDirPath)
 	voiceFilePath << configDirPath << VOICE_FILE_PREFIX << trmControlModelConfig_.voiceName << ".txt";
 
 	trmConfig_.load(trmConfigFilePath.str(), voiceFilePath.str());
+
+	recordedMovements_.reset();
+	const KeyValueFileReader voiceReader(voiceFilePath.str());
+	if (voiceReader.contains("movements_file")) {
+		const std::string movementsFilePath = std::string(configDirPath) + '/' + voiceReader.value<std::string>("movements_file");
+		recordedMovements_.reset(new RecordedMovements(movementsFilePath, model_));
+		trmControlModelConfig_.controlRate = recordedMovements_->controlRate();
+	}
 }
 
 void

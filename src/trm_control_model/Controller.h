@@ -24,11 +24,13 @@
 #include <cstdio>
 #include <fstream>
 #include <istream>
+#include <memory>
 #include <vector>
 
 #include "EventList.h"
 #include "Log.h"
 #include "Model.h"
+#include "RecordedMovements.h"
 #include "TRMConfiguration.h"
 #include "TRMControlModelConfiguration.h"
 #include "Tube.h"
@@ -70,6 +72,7 @@ private:
 
 	Model& model_;
 	EventList eventList_;
+	std::unique_ptr<RecordedMovements> recordedMovements_; // null if the voice uses the rules
 	Configuration trmControlModelConfig_;
 	TRM::Configuration trmConfig_;
 };
@@ -118,6 +121,11 @@ template<typename T>
 void
 Controller::synthesizePhoneticStringChunk(T& phoneticStringParser, const char* phoneticStringChunk, std::ostream& trmParamStream)
 {
+	if (recordedMovements_) {
+		recordedMovements_->generateOutput(phoneticStringChunk, trmControlModelConfig_.tempo, trmParamStream);
+		return;
+	}
+
 	eventList_.setUp();
 
 	phoneticStringParser.parseString(phoneticStringChunk);
