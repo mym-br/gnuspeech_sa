@@ -68,6 +68,9 @@
 // this is a temporary fix only, to try to match dsp synthesizer
 #define VT_SCALE                  0.125     /*  2^(-3)  */
 
+/*  TURBULENCE GIVES LESS FLOW THROUGH THE GLOTTIS ABOVE THIS FREQUENCY  */
+#define BREATH_NOISE_CUTOFF       1000.0    /*  Hz  */
+
 /*  FINAL OUTPUT SCALING, SO THAT .SND FILES APPROX. MATCH DSP OUTPUT  */
 #define OUTPUT_SCALE              0.95
 
@@ -130,6 +133,9 @@ Tube::reset()
 	dampingFactor_     = 0.0;
 	crossmixFactor_    = 0.0;
 	breathinessFactor_ = 0.0;
+	breathPole_        = 0.0;
+	breathGain_        = 0.0;
+	breathNoise_       = 0.0;
 	prevGlotAmplitude_ = -1.0;
 	inputData_.resize(0);
 	memset(&currentData_, 0, sizeof(CurrentData));
@@ -508,6 +514,11 @@ Tube::initializeSynthesizer()
 	/*  CALCULATE THE BREATHINESS FACTOR  */
 	breathinessFactor_ = breathiness_ / 100.0;
 
+	/*  BREATH NOISE: -6 dB/OCTAVE ABOVE THE CUTOFF, ABOUT 2 dB MORE POWER  */
+	breathPole_ = exp(-2.0 * M_PI * BREATH_NOISE_CUTOFF / sampleRate_);
+	breathGain_ = sqrt(1.0 - breathPole_ * breathPole_);
+	breathNoise_ = 0.0;
+
 	/*  CALCULATE CROSSMIX FACTOR  */
 	crossmixFactor_ = 1.0 / amplitude(mixOffset_);
 
@@ -588,6 +599,7 @@ Tube::synthesize()
 	/*  DO SYNTHESIS HERE  */
 	/*  CREATE LOW-PASS FILTERED NOISE  */
 	double lpNoise = noiseFilter_->filter(noiseSource_->getSample());
+	breathNoise_ = breathGain_ * lpNoise + breathPole_ * breathNoise_;
 
 	/*  UPDATE THE SHAPE OF THE GLOTTAL PULSE, IF NECESSARY  */
 	if (waveform_ == GLOTTAL_SOURCE_PULSE) {
@@ -601,24 +613,28 @@ Tube::synthesize()
 
 	/*  CREATE PULSED NOISE  */
 	double pulsedNoise = lpNoise * pulse;
+	double pulsedBreath = breathNoise_ * pulse;
 
 	/*  CREATE NOISY GLOTTAL PULSE  */
 	pulse = ax * ((pulse * (1.0 - breathinessFactor_)) +
-			(pulsedNoise * breathinessFactor_));
+			(pulsedBreath * breathinessFactor_));
 
-	double signal;
+	double signal, breath;
 	/*  CROSS-MIX PURE NOISE WITH PULSED NOISE  */
 	if (modulation_) {
 		double crossmix = ax * crossmixFactor_;
 		crossmix = (crossmix < 1.0) ? crossmix : 1.0;
 		signal = (pulsedNoise * crossmix) +
 				(lpNoise * (1.0 - crossmix));
+		breath = (pulsedBreath * crossmix) +
+				(breathNoise_ * (1.0 - crossmix));
 	} else {
 		signal = lpNoise;
+		breath = breathNoise_;
 	}
 
 	/*  PUT SIGNAL THROUGH VOCAL TRACT  */
-	signal = vocalTract(((pulse + (ah1 * signal)) * VT_SCALE),
+	signal = vocalTract(((pulse + (ah1 * breath)) * VT_SCALE),
 				bandpassFilter_->filter(signal));
 
 	/*  PUT PULSE THROUGH THROAT  */

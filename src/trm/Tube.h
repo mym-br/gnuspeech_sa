@@ -231,6 +231,9 @@ private:
 	double fricationTap_[TOTAL_FRIC_COEFFICIENTS];
 
 	double dampingFactor_;               /*  calculated damping factor  */
+	double breathPole_;                  /*  lowpass filter of the breath noise  */
+	double breathGain_;
+	double breathNoise_;
 	double crossmixFactor_;              /*  calculated crossmix factor  */
 	double breathinessFactor_;
 
